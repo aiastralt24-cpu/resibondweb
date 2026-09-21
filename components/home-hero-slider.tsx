@@ -47,10 +47,10 @@ export function HomeHeroSlider() {
 
       <article className={`hero hero-slide hero-slide-nxt ${active === 1 ? "active" : "inactive"}`} aria-hidden={active !== 1}>
         <div className="nxt-product-stage" aria-label="Resibond NXT FireShield, Duct Seal, Mirror Mount and Sanitary Super White cartridges">
-          <Image className="nxt-hero-group-shot" src="/assets/products/resibond-nxt-home-banner-without-nozzles.jpg" alt="Resibond NXT FireShield, Duct Seal, Mirror Mount and Sanitary Super White cartridges without applicator nozzles" width={3840} height={2160} sizes="(max-width: 1100px) 100vw, 58vw" priority />
+          <Image className="nxt-hero-group-shot" src="/assets/products/resibond-nxt-home-banner-clean.jpeg" alt="Resibond NXT FireShield, Duct Seal, Mirror Mount and Sanitary Super White cartridges without applicator nozzles" width={3840} height={2160} sizes="(max-width: 1100px) 100vw, 58vw" priority />
         </div>
         <div className="nxt-hero-copy">
-          <div className="nxt-hero-logo-crop"><Image className="nxt-hero-logo" src="/assets/logos/RESIBOND NXT LOGO-02 1.jpg" alt="Resibond NXT" width={1181} height={1181} /></div>
+          <div className="nxt-hero-logo-crop"><Image className="nxt-hero-logo" src="/assets/logos/nxt-logo-gold.png" alt="Resibond NXT" width={2400} height={2400} /></div>
           <span className="nxt-kicker">The Seal Specialist</span>
           <h2>NXT-Gen sealants for new-age needs.</h2>
           <p>A focused specialist range for fire protection, HVAC ducting, mirror installation and sanitary applications.</p>

@@ -32,7 +32,7 @@ export function EnquiryForm({
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       setState("success");
-      setMessage("Thank you. Your enquiry has been received. Our team will be in touch shortly.");
+      setMessage(`Thank you. Your enquiry reference is ${data.id}. Our team will be in touch shortly.`);
       formElement.reset();
     } catch (error) {
       setState("error");
@@ -48,6 +48,20 @@ export function EnquiryForm({
       </label>
 
       <div className="contact-field-grid">
+        <label>
+          <span>Enquiry type <em>Required</em></span>
+          <select name="category" defaultValue="" required>
+            <option value="" disabled>Select an enquiry type</option>
+            <option value="product-selection">Product selection</option>
+            <option value="technical-support">Technical support</option>
+            <option value="project-specification">Project / specification enquiry</option>
+            <option value="dealer-distributor">Dealer / distributor enquiry</option>
+            <option value="product-availability">Product availability</option>
+            <option value="technical-document">Technical document request</option>
+            <option value="complaint">Complaint / product issue</option>
+            <option value="general">General enquiry</option>
+          </select>
+        </label>
         <label>
           <span>Your name <em>Required</em></span>
           <input name="name" autoComplete="name" minLength={2} placeholder="Enter your name" required />

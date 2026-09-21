@@ -9,3 +9,5 @@ test-results/
 .firecrawl/
 .playwright-cli/
 .DS_Store
+.vercel
+.env*
