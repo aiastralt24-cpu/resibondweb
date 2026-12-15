@@ -11,27 +11,25 @@ import { TechnicalSEO } from "./cms/globals/TechnicalSEO";
 import { Redirects } from "./cms/collections/Redirects";
 import { cmsOrigins } from "./lib/cms-origins";
 import { MfaCredentials, MfaEvents } from "./cms/collections/MfaStorage";
-import { mfaKey } from "./lib/mfa-crypto";
+import { randomBytes } from "node:crypto";
+import { cmsRuntimeAvailable } from "./lib/cms-runtime";
 
 const databaseUrl = process.env.DATABASE_URL;
 const secret = process.env.PAYLOAD_SECRET;
-const productionPostgresUrl = Boolean(databaseUrl && /^postgres(?:ql)?:\/\//i.test(databaseUrl));
-
-if (process.env.NODE_ENV === "production" && (!productionPostgresUrl || !secret || secret.length < 32 || !process.env.BLOB_READ_WRITE_TOKEN)) {
-  throw new Error("Production CMS requires DATABASE_URL, a PAYLOAD_SECRET of at least 32 characters, and BLOB_READ_WRITE_TOKEN.");
-}
-if (process.env.NODE_ENV === "production") mfaKey();
-
+const cmsAvailable = cmsRuntimeAvailable();
 const useLocalSQLite = process.env.NODE_ENV !== "production" && (!databaseUrl || databaseUrl.startsWith("file:"));
-const origins = cmsOrigins(process.env);
+const origins = cmsAvailable ? cmsOrigins(process.env) : { serverURL: undefined, csrf: [] };
 
 export default buildConfig({
   serverURL: origins.serverURL,
   csrf: origins.csrf,
-  secret: secret || "local-only-payload-secret-change-before-deploy-2026",
+  secret: cmsAvailable ? (secret || "local-only-payload-secret-change-before-deploy-2026") : randomBytes(32).toString("hex"),
+  onInit: () => {
+    if (!cmsAvailable) throw new Error("CMS is not configured. Set the production CMS environment variables.");
+  },
   db: useLocalSQLite
     ? sqliteAdapter({ client: { url: databaseUrl || "file:.data/payload.db" } })
-    : postgresAdapter({ pool: { connectionString: databaseUrl } }),
+    : postgresAdapter({ pool: { connectionString: cmsAvailable ? databaseUrl : "postgres://disabled:disabled@127.0.0.1:1/disabled" } }),
   collections: [Users, Media, Products, Solutions, PageSEO, Redirects, MfaCredentials, MfaEvents],
   globals: [TechnicalSEO],
   plugins: [vercelBlobStorage({

@@ -1,3 +1,4 @@
+import { cmsRuntimeAvailable, cmsUnavailableResponse } from "./lib/cms-runtime";
 import { cookieValue, mfaCookie, readMfaTicket } from "./lib/mfa-crypto";
 import { cmsRequestAuthorized } from "./lib/cms-mfa-access";
 import { NextResponse, type NextRequest } from "next/server";
@@ -5,6 +6,8 @@ import { findRedirect } from "@/lib/redirect-lookup";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  if (!cmsRuntimeAvailable() && (pathname === "/cms" || pathname.startsWith("/cms/") ||
+    pathname === "/api/cms" || pathname.startsWith("/api/cms/"))) return cmsUnavailableResponse();
   if (pathname.startsWith("/api/cms/")) {
     let collection: string;
     try { collection = decodeURIComponent(pathname.slice("/api/cms/".length).split("/")[0]); }

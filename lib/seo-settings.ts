@@ -1,3 +1,4 @@
+import { cmsContentEnabled } from "./cms-runtime";
 import { defaultAIIntro, defaultRobotRules } from "@/lib/seo-settings-defaults";
 
 export type SEOSettings = {
@@ -8,7 +9,7 @@ const defaults: SEOSettings = { sitemapExcludedPaths: "", robotRules: defaultRob
 export const pathLines = (value?: string | null) => (value || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 
 export async function getSEOSettings(): Promise<SEOSettings> {
-  if (process.env.PAYLOAD_CMS_ENABLED !== "true" && !(process.env.DATABASE_URL && process.env.PAYLOAD_SECRET)) return defaults;
+  if (!cmsContentEnabled()) return defaults;
   const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
   const payload = await getPayload({ config });
   const settings = await payload.findGlobal({ slug: "technical-seo", overrideAccess: true });

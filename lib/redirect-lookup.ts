@@ -1,10 +1,11 @@
+import { cmsContentEnabled } from "./cms-runtime";
 import { validRedirectPath } from "@/lib/redirect-path";
 
 type Redirect = { source: string; destination: string; status: string; enabled?: boolean };
 let cached: { until: number; entries: Promise<Map<string, Redirect>> } | undefined;
 
 export async function findRedirect(path: string): Promise<Redirect | undefined> {
-  if (process.env.PAYLOAD_CMS_ENABLED !== "true" && !(process.env.DATABASE_URL && process.env.PAYLOAD_SECRET)) return;
+  if (!cmsContentEnabled()) return;
   if (!cached || cached.until < Date.now()) {
     const entries = (async () => {
       const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);

@@ -1,3 +1,4 @@
+import { cmsRuntimeAvailable } from "./cms-runtime";
 import { randomUUID } from "node:crypto";
 import type { Payload } from "payload";
 import { decryptSecret, encryptSecret, keyedHash, matchTotp, newTotpSecret, normalizeRecovery, recoveryCodes, type MfaArea } from "./mfa-crypto";
@@ -6,6 +7,7 @@ type Credential = { id: string | number; identity: string; generation: string; e
 export const identityFor = (area: MfaArea, subject: string) => `${area}:${subject}`;
 
 export async function getMfaPayload() {
+  if (!cmsRuntimeAvailable()) throw new Error("CMS is not configured.");
   const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
   return getPayload({ config });
 }

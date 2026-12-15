@@ -1,3 +1,4 @@
+import { cmsContentEnabled } from "./cms-runtime";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { defaultSocialImage, siteName } from "@/lib/seo";
@@ -17,7 +18,7 @@ type PageSEO = {
   indexing?: "inherit" | "index" | "noindex" | null;
 };
 
-const enabled = process.env.PAYLOAD_CMS_ENABLED === "true" || Boolean(process.env.DATABASE_URL && process.env.PAYLOAD_SECRET);
+const enabled = cmsContentEnabled();
 
 async function getRecords(path?: string): Promise<PageSEO[]> {
   if (!enabled) return [];

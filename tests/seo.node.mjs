@@ -62,3 +62,18 @@ test("robots rules protect CMS routes in every group and preserve custom policy"
     .map(agent => ({ agent, allow: "/", disallow: "/admin\n/api\n/cms" }));
   assert.deepEqual(normalizeRobotRules(legacy), defaultRobotRules);
 });
+
+test("production CMS fails closed without complete configuration", async () => {
+  const { cmsRuntimeAvailable, cmsContentEnabled } = await import("../lib/cms-runtime.ts");
+  const env = { NODE_ENV: "production", DATABASE_URL: "postgres://db.example.test/app", PAYLOAD_SECRET: "x".repeat(32),
+    BLOB_READ_WRITE_TOKEN: "configured", MFA_ENCRYPTION_KEY: "a".repeat(64), NEXT_PUBLIC_SITE_URL: "https://www.resibond.com" };
+  assert.equal(cmsRuntimeAvailable(env), true);
+  assert.equal(cmsContentEnabled(env), true);
+  for (const key of ["DATABASE_URL", "PAYLOAD_SECRET", "BLOB_READ_WRITE_TOKEN", "MFA_ENCRYPTION_KEY", "NEXT_PUBLIC_SITE_URL"]) {
+    const incomplete = { ...env, [key]: "" };
+    assert.equal(cmsRuntimeAvailable(incomplete), false);
+    assert.equal(cmsContentEnabled(incomplete), false);
+  }
+  assert.equal(cmsRuntimeAvailable({ ...env, DATABASE_URL: "file:local.db" }), false);
+  assert.equal(cmsRuntimeAvailable({ ...env, NEXT_PUBLIC_SITE_URL: "http://www.resibond.com" }), false);
+});

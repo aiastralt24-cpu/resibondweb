@@ -1,5 +1,7 @@
 # Payload CMS setup
 
+In production, the public website can build without CMS credentials using the bundled catalogue and SEO defaults. CMS and MFA access remain unavailable until the PostgreSQL URL, Payload secret, Blob token, MFA encryption key and HTTPS site origin are configured. Set these in the deployment environment and redeploy to enable CMS-backed content. Check the deployed catalogue before directing traffic to a build without CMS configuration.
+
 Payload manages products, solution guides, public product media, and page SEO settings. The CMS admin is at `/cms`; the existing lead-management portal remains at `/admin`, and enquiries remain in Supabase.
 
 ## Requirements

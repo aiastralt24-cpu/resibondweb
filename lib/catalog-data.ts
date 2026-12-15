@@ -2,7 +2,7 @@ import type { Product } from "@/lib/catalog";
 import { products as localProducts } from "@/lib/catalog";
 import type { SolutionHub } from "@/lib/solutions";
 import { solutions as localSolutions } from "@/lib/solutions";
-import payloadConfig from "@payload-config";
+import { cmsContentEnabled } from "./cms-runtime";
 
 type PayloadProduct = Partial<Product> & {
   id?: string | number;
@@ -22,10 +22,7 @@ type PayloadProduct = Partial<Product> & {
   related?: Array<{ value: string }>;
 };
 
-const cmsConfigured = Boolean(
-  process.env.PAYLOAD_CMS_ENABLED === "true" ||
-  (process.env.DATABASE_URL && process.env.PAYLOAD_SECRET),
-);
+const cmsConfigured = cmsContentEnabled();
 
 function strings(value: Array<{ value: string }> | string[] | undefined): string[] {
   if (!value) return [];
@@ -65,16 +62,16 @@ function fromPayload(record: PayloadProduct): Product {
 
 export async function getProducts(): Promise<Product[]> {
   if (!cmsConfigured) return localProducts;
-  const { getPayload } = await import("payload");
-  const payload = await getPayload({ config: payloadConfig });
+  const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
+  const payload = await getPayload({ config });
   const result = await payload.find({ collection: "products", where: { _status: { equals: "published" } }, limit: 1000, depth: 1, pagination: false, sort: "name" });
   return result.docs.map((doc) => fromPayload(doc as unknown as PayloadProduct));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
   if (!cmsConfigured) return localProducts.find((product) => product.slug === slug);
-  const { getPayload } = await import("payload");
-  const payload = await getPayload({ config: payloadConfig });
+  const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
+  const payload = await getPayload({ config });
   const result = await payload.find({ collection: "products", where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] }, limit: 1, depth: 1 });
   return result.docs[0] ? fromPayload(result.docs[0] as unknown as PayloadProduct) : undefined;
 }
@@ -106,16 +103,16 @@ function fromPayloadSolution(record: PayloadSolution): SolutionHub {
 
 export async function getSolutions(): Promise<SolutionHub[]> {
   if (!cmsConfigured) return localSolutions;
-  const { getPayload } = await import("payload");
-  const payload = await getPayload({ config: payloadConfig });
+  const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
+  const payload = await getPayload({ config });
   const result = await payload.find({ collection: "solutions", where: { _status: { equals: "published" } }, limit: 500, depth: 0, pagination: false, sort: "name" });
   return result.docs.map((doc) => fromPayloadSolution(doc as unknown as PayloadSolution));
 }
 
 export async function getSolutionBySlug(slug: string): Promise<SolutionHub | undefined> {
   if (!cmsConfigured) return localSolutions.find((solution) => solution.slug === slug);
-  const { getPayload } = await import("payload");
-  const payload = await getPayload({ config: payloadConfig });
+  const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
+  const payload = await getPayload({ config });
   const result = await payload.find({ collection: "solutions", where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] }, limit: 1 });
   return result.docs[0] ? fromPayloadSolution(result.docs[0] as unknown as PayloadSolution) : undefined;
 }
