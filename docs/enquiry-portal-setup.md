@@ -2,12 +2,14 @@
 
 The enquiry portal uses Supabase as the system of record. Email is an alert only, so an email outage never loses an enquiry.
 
+MFA is required for portal access. See [Authenticator MFA](mfa.md) for enrollment, database requirements and recovery.
+
 ## Production setup
 
 1. Apply `supabase/migrations/202607210001_lead_capture.sql` if the base lead tables do not exist.
 2. Apply `supabase/migrations/202609110001_enquiry_workflow.sql` to add routing and follow-up fields.
 3. Apply `supabase/migrations/202609110002_multi_user_admin.sql` for staff profiles, revocable sessions, roles and activity history.
-4. Configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, and `ADMIN_SESSION_SECRET` in Vercel.
+4. Configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, and a random `ADMIN_SESSION_SECRET` of at least 32 characters in Vercel. The session secret is required locally as well.
 5. Create the first user in Supabase Authentication, then insert the matching profile as shown below. Further users can be invited under **Team access**.
 6. Keep `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` temporarily during migration; they provide legacy super-administrator access. Remove them after the first Supabase administrator has successfully signed in.
 7. To enable email alerts, verify the sending domain with Resend and configure `RESEND_API_KEY`, `ENQUIRY_FROM_EMAIL`, and `ENQUIRY_NOTIFICATION_TO`.

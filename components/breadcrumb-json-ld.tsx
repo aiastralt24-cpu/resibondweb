@@ -1,9 +1,10 @@
 import { JsonLd } from "./json-ld";
+import { siteUrl } from "@/lib/seo";
 
 export type BreadcrumbItem = { name: string; path: string };
 
 export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const base = siteUrl;
   return <JsonLd data={{
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

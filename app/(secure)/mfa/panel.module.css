@@ -1,0 +1,11 @@
+.wrap { display: grid; place-items: center; min-height: 65vh; padding: 3rem 1rem; }
+.card { width: min(100%, 34rem); padding: 2rem; border: 1px solid #d8e0e6; border-radius: 1rem; background: white; color: #123044; }
+.kicker { font-weight: 700; color: #36627b; }
+.card h1 { font-size: 2rem; line-height: 1.15; }
+.card form, .card label { display: grid; gap: .75rem; margin-top: 1rem; }
+.card input { padding: .75rem; border: 1px solid #8ca2b0; border-radius: .4rem; }
+.card button, .link { display: inline-block; background: #073950; color: white; padding: .8rem 1.1rem; border: 0; border-radius: .4rem; cursor: pointer; text-decoration: none; }
+.card button:disabled { opacity: .6; }
+.qr { width: 16rem; height: 16rem; max-width: 100%; }
+.codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: 0; list-style: none; }
+.card code { overflow-wrap: anywhere; }

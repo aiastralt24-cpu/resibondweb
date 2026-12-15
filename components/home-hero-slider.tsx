@@ -1,68 +1,124 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-export function HomeHeroSlider() {
-  const [active, setActive] = useState<0 | 1>(0);
-  const [paused, setPaused] = useState(false);
-  const touchStart = useRef<number | null>(null);
-
-  const show = useCallback((slide: 0 | 1) => setActive(slide), []);
+export function HomeHeroSlider({ heading }: { heading?: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showIntro, setShowIntro] = useState(true);
+  const [introExiting, setIntroExiting] = useState(false);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setActive((current) => current === 0 ? 1 : 0), 8500);
-    return () => window.clearTimeout(timer);
-  }, [active, paused]);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hasSeenIntro = false;
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLElement>) {
-    if (event.key === "ArrowLeft") { event.preventDefault(); show(0); }
-    if (event.key === "ArrowRight") { event.preventDefault(); show(1); }
-  }
+    try {
+      hasSeenIntro = window.sessionStorage.getItem("resibond-logo-intro-v1") === "seen";
+    } catch {
+      // If storage is unavailable, the intro simply runs for this page load.
+    }
 
-  function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
-    if (touchStart.current === null) return;
-    const distance = event.changedTouches[0].clientX - touchStart.current;
-    if (Math.abs(distance) > 48) show(distance < 0 ? 1 : 0);
-    touchStart.current = null;
-  }
+    if (reducedMotion || hasSeenIntro) {
+      setShowIntro(false);
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    try {
+      window.sessionStorage.setItem("resibond-logo-intro-v1", "seen");
+    } catch {
+      // Storage is an enhancement and is not required for the reveal.
+    }
+
+    const exitTimer = window.setTimeout(() => setIntroExiting(true), 850);
+    const finishTimer = window.setTimeout(() => {
+      setShowIntro(false);
+      document.body.style.overflow = previousOverflow;
+    }, 1300);
+
+    return () => {
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(finishTimer);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let isVisible = true;
+
+    const updatePlayback = () => {
+      if (reducedMotion.matches || document.hidden || !isVisible) {
+        video.pause();
+        return;
+      }
+
+      void video.play().catch(() => {
+        // The poster remains visible if a browser blocks autoplay.
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        updatePlayback();
+      },
+      { threshold: 0.08 },
+    );
+
+    observer.observe(video);
+    reducedMotion.addEventListener("change", updatePlayback);
+    document.addEventListener("visibilitychange", updatePlayback);
+    updatePlayback();
+
+    return () => {
+      video.pause();
+      observer.disconnect();
+      reducedMotion.removeEventListener("change", updatePlayback);
+      document.removeEventListener("visibilitychange", updatePlayback);
+    };
+  }, []);
 
   return (
-    <section className={`home-hero-slider is-slide-${active + 1}`} aria-roledescription="carousel" aria-label="Resibond product ranges" onKeyDown={handleKeyDown} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }} onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={handleTouchEnd}>
-      <article className={`hero hero-slide hero-slide-resibond ${active === 0 ? "active" : "inactive"}`} aria-hidden={active !== 0}>
-        <span className="hero-gold-plane" aria-hidden="true" />
-        <div className="hero-copy">
-          <span className="hero-endorsement">Resibond · From Astral Adhesives</span>
-          <h1>The Seal Specialist.</h1>
-          <p>Professional sealing and bonding systems for critical joints across homes, projects and specialist applications.</p>
-          <div className="actions"><Link className="button primary" href="/product-finder" tabIndex={active === 0 ? 0 : -1}>Find product <span>→</span></Link><Link className="button secondary" href="/products" tabIndex={active === 0 ? 0 : -1}>Explore range <span>→</span></Link></div>
+    <section className="home-video-hero" aria-labelledby="home-video-hero-title">
+      {showIntro ? (
+        <div className={`brand-intro${introExiting ? " is-exiting" : ""}`} aria-hidden="true">
+          <div className="brand-intro__mark">
+            <Image src="/assets/logos/resibond-logo-white-transparent.png" alt="" width={923} height={210} priority />
+            <span />
+          </div>
         </div>
-        <div className="hero-products hero-range-shot">
-          <span className="hero-stage-number" aria-hidden="true">01 / 02</span>
-          <Image className="hero-group-shot" src="/assets/products/resibond-range-without-nozzles-updated.png" alt="Resibond sealants and adhesives product range without applicator nozzles" width={3574} height={1672} priority />
+      ) : null}
+      <div className="home-video-hero__copy">
+        <h1 className="sr-only" id="home-video-hero-title">{heading || "Resibond — The Seal Specialist"}</h1>
+        <div className="home-video-hero__actions">
+          <Link className="button gold" href="/product-finder">Find your product <span aria-hidden="true">→</span></Link>
+          <Link className="button home-video-hero__secondary" href="/products">Explore the range <span aria-hidden="true">→</span></Link>
         </div>
-      </article>
-
-      <article className={`hero hero-slide hero-slide-nxt ${active === 1 ? "active" : "inactive"}`} aria-hidden={active !== 1}>
-        <div className="nxt-product-stage" aria-label="Resibond NXT FireShield, Duct Seal, Mirror Mount and Sanitary Super White cartridges">
-          <Image className="nxt-hero-group-shot" src="/assets/products/resibond-nxt-home-banner-clean.jpeg" alt="Resibond NXT FireShield, Duct Seal, Mirror Mount and Sanitary Super White cartridges without applicator nozzles" width={3840} height={2160} sizes="(max-width: 1100px) 100vw, 58vw" priority />
-        </div>
-        <div className="nxt-hero-copy">
-          <div className="nxt-hero-logo-crop"><Image className="nxt-hero-logo" src="/assets/logos/nxt-logo-gold.png" alt="Resibond NXT" width={2400} height={2400} /></div>
-          <span className="nxt-kicker">The Seal Specialist</span>
-          <h2>NXT-Gen sealants for new-age needs.</h2>
-          <p>A focused specialist range for fire protection, HVAC ducting, mirror installation and sanitary applications.</p>
-          <div className="actions"><Link className="button gold" href="/brands/resibond-nxt" tabIndex={active === 1 ? 0 : -1}>Explore NXT <span>→</span></Link><Link className="button nxt-secondary" href="/product-finder" tabIndex={active === 1 ? 0 : -1}>Find NXT product <span>→</span></Link></div>
-        </div>
-      </article>
-
-      <div className="hero-slider-controls" aria-label="Choose a hero slide">
-        <button type="button" className={active === 0 ? "active" : ""} aria-label="Show Resibond range" aria-pressed={active === 0} onClick={() => show(0)}><span>01</span> Resibond</button>
-        <button type="button" className={active === 1 ? "active" : ""} aria-label="Show Resibond NXT range" aria-pressed={active === 1} onClick={() => show(1)}><span>02</span> Resibond NXT</button>
       </div>
-      <span className="sr-only" aria-live="polite">{active === 0 ? "Resibond range slide" : "Resibond NXT range slide"}</span>
+
+      <div className="home-video-hero__media">
+        <video
+          ref={videoRef}
+          className="home-video-hero__video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        >
+          <source media="(max-width: 900px)" src="/assets/video/resibond-home-hero-mobile.webm" type="video/webm" />
+          <source media="(max-width: 900px)" src="/assets/video/resibond-home-hero-mobile.mp4" type="video/mp4" />
+          <source media="(min-width: 901px)" src="/assets/video/resibond-home-hero-desktop.webm" type="video/webm" />
+          <source src="/assets/video/resibond-home-hero-desktop.mp4" type="video/mp4" />
+        </video>
+      </div>
     </section>
   );
 }

@@ -2,32 +2,56 @@
   "name": "resibond-web",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
+    "test:seo": "node --import tsx --test tests/seo.node.mjs",
+    "test:security": "node --import tsx --test tests/security.node.mjs tests/mfa.node.mjs && playwright test tests/cms-security.spec.ts",
+    "mfa:reset": "node --import tsx scripts/reset-mfa.mts",
     "audit:site": "node scripts/audit-site.mjs",
     "audit:content": "node scripts/audit-content.mjs",
     "audit:release": "CONTENT_AUDIT_STRICT=1 node scripts/audit-content.mjs",
-    "admin:hash-password": "node scripts/hash-admin-password.mjs"
+    "admin:hash-password": "node scripts/hash-admin-password.mjs",
+    "payload": "payload",
+    "cms:types": "payload generate:types",
+    "cms:migrate": "npm run payload -- migrate",
+    "cms:migration:create": "npm run payload -- migrate:create",
+    "cms:import-content": "node --import tsx/esm scripts/import-cms-content.mts"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "^3.96.0",
+    "@payloadcms/db-sqlite": "^3.96.0",
+    "@payloadcms/next": "^3.96.0",
+    "@payloadcms/storage-vercel-blob": "^3.96.0",
+    "@payloadcms/ui": "^3.96.0",
     "@vercel/analytics": "^1.5.0",
     "gsap": "^3.15.0",
+    "htmlparser2": "^10.1.0",
     "lucide-react": "^0.468.0",
-    "next": "16.2.10",
-    "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "next": "^16.4.5",
+    "payload": "^3.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   },
   "overrides": {
-    "postcss": "8.5.10"
+    "postcss": "8.5.23",
+    "dompurify": "3.5.1"
   }
 }

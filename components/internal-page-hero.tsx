@@ -1,4 +1,6 @@
+import { SeoHeading } from "@/components/seo-heading";
 type InternalPageHeroProps = {
+  path: string;
   eyebrow: string;
   title: string;
   description: string;
@@ -6,6 +8,7 @@ type InternalPageHeroProps = {
 };
 
 export function InternalPageHero({
+  path,
   eyebrow,
   title,
   description,
@@ -14,7 +17,7 @@ export function InternalPageHero({
   return <header className={`internal-page-hero ${className}`.trim()} data-inner-page-hero>
     <div className="internal-page-hero__copy">
       <span className="section-index">{eyebrow}</span>
-      <h1>{title}</h1>
+      <SeoHeading path={path}>{title}</SeoHeading>
       <p>{description}</p>
     </div>
   </header>;

@@ -23,7 +23,7 @@ export function SiteHeader() {
     return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener("keydown",close);};
   },[menuOpen]);
   return (
-    <header className="site-header">
+    <header className={`site-header ${pathname==="/"?"site-header-home":""}`}>
       <Link className="brand" href="/" aria-label="Resibond home">
         <Image src="/assets/logos/resibond-logo-white-transparent.png" alt="Resibond" width={180} height={52} priority />
       </Link>

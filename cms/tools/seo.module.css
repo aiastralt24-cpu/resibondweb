@@ -1,0 +1,27 @@
+.dashboard { padding: clamp(20px, 4vw, 64px); color: var(--theme-text, #18212b); max-width: 1500px; margin: auto; }
+.dashboard h1 { font-size: clamp(30px, 4vw, 48px); margin: 4px 0 8px; line-height: 1.15; }
+.dashboard h2 { font-size: 24px; margin: 24px 0 12px; }
+.eyebrow { font-size: 13px; font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.stat, .result, .previewCard { border: 1px solid var(--theme-elevation-200, #d4d8dd); border-radius: 8px; padding: 16px; }
+.stat strong, .stat span, .dashboard td small, .previewCard strong, .previewCard small { display: block; }
+.stat strong { font-size: 28px; }
+.tools, .filters, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.dashboard button, .actions a { border: 1px solid var(--theme-elevation-400, #9ca6b1); background: var(--theme-elevation-50, #f5f6f7); color: inherit; border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer; text-decoration: none; }
+.dashboard button:disabled { opacity: .55; cursor: default; }
+.filters { margin: 16px 0; align-items: end; }
+.filters label { display: grid; gap: 5px; }
+.filters input:not([type=checkbox]), .filters select { padding: 8px; border: 1px solid #8994a0; border-radius: 5px; background: var(--theme-bg, white); color: inherit; }
+.filters .checkbox { display: flex; align-items: center; }
+.tableWrap { overflow-x: auto; }
+.dashboard table { width: 100%; border-collapse: collapse; text-align: left; }
+.dashboard th, .dashboard td { padding: 12px; border-bottom: 1px solid var(--theme-elevation-200, #d4d8dd); vertical-align: top; }
+.dashboard td small, .preview small { opacity: .75; }
+.dashboard summary { cursor: pointer; }
+.result { margin: 16px 0; overflow-wrap: anywhere; }
+.result h2 { margin-top: 0; }
+.preview { margin: 16px 0; }
+.previewCard { margin: 8px 0; max-width: 590px; overflow-wrap: anywhere; }
+.previewCard strong { color: #3974cb; font-size: 20px; }
+.previewCard p { margin: 5px 0; }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

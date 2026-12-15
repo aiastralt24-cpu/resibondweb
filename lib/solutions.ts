@@ -1,4 +1,5 @@
 export type SolutionHub = {
+  updatedAt?: string;
   slug: string;
   name: string;
   shortName: string;

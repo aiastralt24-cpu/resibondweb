@@ -1,4 +1,5 @@
 export type Product = {
+  updatedAt?: string;
   slug: string;
   name: string;
   range: "Resibond" | "Resibond NXT";

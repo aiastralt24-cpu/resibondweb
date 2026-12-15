@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/catalog";
+import { trackEvent } from "@/lib/analytics";
 
 export function EnquiryForm({
   products,
@@ -31,6 +32,12 @@ export function EnquiryForm({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
+      trackEvent("generate_lead", {
+        form_name: "website_enquiry",
+        lead_type: String(body.category || "general"),
+        product_id: String(body.product || "not_selected"),
+        lead_source: String(body.source || source),
+      });
       setState("success");
       setMessage(`Thank you. Your enquiry reference is ${data.id}. Our team will be in touch shortly.`);
       formElement.reset();

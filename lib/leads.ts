@@ -18,7 +18,20 @@ async function localData():Promise<{enquiries:LeadRecord[];tds_downloads:LeadRec
 
 async function insert(table:"enquiries"|"tds_downloads",input:EnquiryInput|TdsInput){
   const config=supabaseConfig();
-  if(config){const response=await fetch(`${config.url}/rest/v1/${table}`,{method:"POST",headers:{...headers(config.key),Prefer:"return=representation"},body:JSON.stringify(input),cache:"no-store"});if(!response.ok)throw new Error(`Lead database rejected submission (${response.status}).`);return (await response.json())[0] as LeadRecord;}
+  if(config){
+    const submit=async(payload:EnquiryInput|TdsInput)=>fetch(`${config.url}/rest/v1/${table}`,{method:"POST",headers:{...headers(config.key),Prefer:"return=representation"},body:JSON.stringify(payload),cache:"no-store"});
+    let response=await submit(input);
+    if(!response.ok&&table==="enquiries"){
+      const detail=await response.clone().text();
+      const schemaMismatch=response.status===400&&/(schema cache|column|enquiry_category|priority|assigned_team)/i.test(detail);
+      if(schemaMismatch){
+        const {enquiry_category:_category,priority:_priority,assigned_team:_team,...legacyInput}=input as EnquiryInput;
+        response=await submit(legacyInput as EnquiryInput);
+      }
+    }
+    if(!response.ok){const detail=await response.text();console.error("Lead database rejected submission.",{table,status:response.status,detail:detail.slice(0,500)});throw new Error(`Lead database rejected submission (${response.status}).`);}
+    return (await response.json())[0] as LeadRecord;
+  }
   if(process.env.NODE_ENV==="production")throw new Error("Lead database is not configured.");
   const data=await localData();const record={...input,id:randomUUID(),created_at:new Date().toISOString(),status:"new",notes:""} as LeadRecord;data[table].unshift(record);await fs.mkdir(path.dirname(localFile),{recursive:true});await fs.writeFile(localFile,JSON.stringify(data,null,2));return record;
 }

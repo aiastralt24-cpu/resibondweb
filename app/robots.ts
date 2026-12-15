@@ -1,6 +1,17 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
+import { getSEOSettings, pathLines } from "@/lib/seo-settings";
+import { normalizeRobotRules } from "@/lib/seo-settings-defaults";
 
-export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  return { rules: { userAgent: "*", allow: "/", disallow:["/admin/","/api/"] }, sitemap: `${base}/sitemap.xml` };
+export const revalidate = 60;
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const settings = await getSEOSettings();
+  return {
+    rules: normalizeRobotRules(settings.robotRules).map(rule => ({
+      userAgent: rule.agent,
+      allow: pathLines(rule.allow),
+      disallow: pathLines(rule.disallow),
+    })),
+    sitemap: `${siteUrl}/sitemap.xml`,
+  };
 }
