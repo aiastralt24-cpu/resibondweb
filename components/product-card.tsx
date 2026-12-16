@@ -6,7 +6,7 @@ export function ProductCard({ product, context="catalogue", reason, priority=fal
   return (
     <article className="product-card">
       <Link className="product-image" href={`/products/${product.slug}`}>
-        <ProductPack name={product.name} image={product.image} width={260} height={520} priority={priority} />
+        <ProductPack name={product.name} image={product.image} imageAlt={product.imageAlt} width={260} height={520} priority={priority} />
       </Link>
       <div className="product-card-copy">
         <div className="product-meta"><span>{product.chemistry}</span><span>{product.range}</span></div>

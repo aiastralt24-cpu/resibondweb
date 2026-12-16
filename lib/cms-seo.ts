@@ -6,6 +6,8 @@ import { defaultSocialImage, siteName } from "@/lib/seo";
 type PageSEO = {
   path: string;
   h1Override?: string | null;
+  introOverride?: string | null;
+  contentSections?: Array<{ heading?: string | null; body?: string | null }>;
   updatedAt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
@@ -30,6 +32,8 @@ async function getRecords(path?: string): Promise<PageSEO[]> {
 
 const getPageSEO = cache(async (path: string) => (await getRecords(path))[0]);
 export const getSeoHeading = async (path: string) => (await getPageSEO(path))?.h1Override?.trim() || undefined;
+export const getPageIntro = async (path: string) => (await getPageSEO(path))?.introOverride?.trim() || undefined;
+export const getPageSections = async (path: string) => (await getPageSEO(path))?.contentSections || [];
 export const getAllPageSEO = () => getRecords();
 
 export async function applyCmsSEO(base: Metadata, path: string): Promise<Metadata> {

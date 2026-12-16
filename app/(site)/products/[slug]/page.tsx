@@ -9,6 +9,7 @@ import { BreadcrumbJsonLd } from "@/components/breadcrumb-json-ld";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductCard } from "@/components/product-card";
 import { ProductPack } from "@/components/product-pack";
+import { CmsIntro, CmsPageSections } from "@/components/cms-page-content";
 import { TdsGate } from "@/components/tds-gate";
 import { NeutralColourStudio } from "@/components/neutral-colour-studio";
 import { getProductBySlug, getProducts } from "@/lib/catalog-data";
@@ -57,7 +58,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
     <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: product.name, path: `/products/${product.slug}` }]} />
     <Breadcrumbs backHref="/products" backLabel="Products" items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: product.name }]} />
-    <section className="product-hero"><div className="product-hero-image"><ProductPack name={product.name} image={product.image} width={420} height={820} priority /></div><div className="product-hero-copy"><div className="product-meta"><span>{product.range}</span><span>{product.chemistry}</span><span>{product.environment.join(" · ")}</span></div><SeoHeading path={`/products/${product.slug}`}>{product.name}</SeoHeading><p className="product-positioning">{product.positioning}</p><p>{product.description}</p><div className="actions"><Link className="button primary" href={`/contact?product=${product.slug}`}>Enquire about this product →</Link>{product.tdsUrl?<TdsGate product={product.slug} name={product.name} className="button secondary"/>:<a className="button secondary" href="#technical">View product details ↓</a>}</div></div></section>
+    <section className="product-hero"><div className="product-hero-image"><ProductPack name={product.name} image={product.image} imageAlt={product.imageAlt} width={420} height={820} priority /></div><div className="product-hero-copy"><div className="product-meta"><span>{product.range}</span><span>{product.chemistry}</span><span>{product.environment.join(" · ")}</span></div><SeoHeading path={`/products/${product.slug}`}>{product.name}</SeoHeading><CmsIntro path={`/products/${product.slug}`} className="product-positioning">{product.positioning}</CmsIntro><p>{product.description}</p><div className="actions"><Link className="button primary" href={`/contact?product=${product.slug}`}>Enquire about this product →</Link>{product.tdsUrl?<TdsGate product={product.slug} name={product.name} className="button secondary"/>:<a className="button secondary" href="#technical">View product details ↓</a>}</div></div></section>
     <nav className="sticky-product-nav" aria-label="Product page sections"><a href="#overview">Overview</a>{product.slug === "neutral-3010" && <a href="#colours">Colours</a>}<a href="#applications">Applications</a><a href="#how-to-use">How to use</a><a href="#technical">Technical</a><a href="#faq">FAQs</a></nav>
     <section id="overview" className="product-section split"><div><span className="section-index">Why this product</span><h2>{product.positioning}</h2></div><ul className="feature-list">{product.benefits.map((item) => <li key={item}>{item}</li>)}</ul></section>
     {product.slug === "neutral-3010" && <NeutralColourStudio />}
@@ -68,6 +69,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <section id="faq" className="product-section"><div className="section-heading"><span className="section-index">Frequently asked questions</span><h2>Answers about {product.name}.</h2></div><div className="faq-list">{faq.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
     {related.length > 0 && <section className="section-shell related-products"><div className="section-heading"><span className="section-index">Related products</span><h2>Compare the closest alternatives.</h2></div><div className="product-grid">{related.map((item) => item && <ProductCard key={item.slug} product={item} context="related" />)}</div></section>}
     <div className="mobile-product-actions" aria-label={`${product.name} quick actions`}><Link href={`/contact?product=${product.slug}`}>Enquire</Link>{product.tdsUrl?<TdsGate product={product.slug} name={product.name} className="mobile-tds-action"/>:<a href="#technical">Technical details</a>}</div>
+    <CmsPageSections path={`/products/${product.slug}`} />
   </>;
 }
 

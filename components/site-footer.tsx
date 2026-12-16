@@ -1,12 +1,12 @@
-import Image from "next/image";
+import { SiteImage } from "./site-image";
 import Link from "next/link";
 
-export function SiteFooter() {
+export function SiteFooter({ logoAlt = "Resibond" }: { logoAlt?: string }) {
   return (
     <footer className="site-footer">
       <div className="footer-intro">
         <div className="footer-brand-lockup">
-          <Image src="/assets/logos/resibond-logo-white-transparent.png" alt="Resibond" width={240} height={70} />
+          <SiteImage src="/assets/logos/resibond-logo-white-transparent.png" alt={logoAlt} width={240} height={70} />
         </div>
         <p>Professional sealing and bonding systems for homes, projects and specialist applications, backed by Astral&apos;s focus on quality and innovation.</p>
       </div>

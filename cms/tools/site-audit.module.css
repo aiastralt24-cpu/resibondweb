@@ -34,6 +34,10 @@
 .mediaCell img { width: 48px; height: 48px; object-fit: contain; border-radius: 5px; background: var(--theme-elevation-100); }
 .libraryLink { margin: 14px 0 0; color: var(--theme-elevation-600); font-size: 13px; }
 .edit { color: #125d85; font-weight: 650; white-space: nowrap; }
+.inlineEdit { display: grid; gap: 7px; min-width: 180px; margin-top: 8px; }
+.inlineEdit input:not([type="checkbox"]) { width: 100%; padding: 7px 8px; border: 1px solid var(--theme-elevation-300); border-radius: 6px; background: var(--theme-bg); color: var(--theme-text); font: inherit; }
+.inlineEdit label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.inlineEdit button { width: fit-content; padding: 5px 8px; border: 1px solid var(--theme-elevation-300); border-radius: 6px; background: var(--theme-bg); color: var(--theme-text); font: inherit; font-size: 12px; cursor: pointer; }
 .issue { color: #a34425; font-weight: 650; }
 .good { color: #216341; font-weight: 650; }
 .pageChip { display: inline-block; padding: 3px 7px; margin: 0 4px 4px 0; border-radius: 14px; background: var(--theme-elevation-100); color: var(--theme-text); font-size: 12px; }

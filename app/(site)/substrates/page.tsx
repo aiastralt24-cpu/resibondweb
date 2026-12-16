@@ -1,4 +1,5 @@
-import { getSeoHeading } from "@/lib/cms-seo";
+import { getSeoHeading, getPageIntro } from "@/lib/cms-seo";
+import { CmsPageSections } from "@/components/cms-page-content";
 import { staticSeo } from "@/lib/seo-defaults";
 import type { Metadata as CmsMetadata } from "next";
 import { applyCmsSEO } from "@/lib/cms-seo";
@@ -24,7 +25,8 @@ export default async function Page() {
       .map((product) => ({ name: product.name, slug: product.slug })),
   }));
 
-  return <><Breadcrumbs backHref="/products" backLabel="Products" items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: "By substrate" }]} /><SubstrateDirectory heading={await getSeoHeading("/substrates")} entries={entries} /></>;
+  const [heading, description] = await Promise.all([getSeoHeading("/substrates"), getPageIntro("/substrates")]);
+  return <><Breadcrumbs backHref="/products" backLabel="Products" items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: "By substrate" }]} /><SubstrateDirectory heading={heading} description={description} entries={entries} /><CmsPageSections path="/substrates" /></>;
 }
 
 export async function generateMetadata(): Promise<CmsMetadata> {

@@ -74,6 +74,7 @@ export interface Config {
     'page-seo': PageSeo;
     redirects: Redirect;
     'audit-logs': AuditLog;
+    'site-image-alts': SiteImageAlt;
     'mfa-credentials': MfaCredential;
     'mfa-events': MfaEvent;
     'payload-kv': PayloadKv;
@@ -91,6 +92,7 @@ export interface Config {
     'page-seo': PageSeoSelect<false> | PageSeoSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
+    'site-image-alts': SiteImageAltsSelect<false> | SiteImageAltsSelect<true>;
     'mfa-credentials': MfaCredentialsSelect<false> | MfaCredentialsSelect<true>;
     'mfa-events': MfaEventsSelect<false> | MfaEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -336,7 +338,7 @@ export interface PageSeo {
    */
   seoDescription?: string | null;
   /**
-   * Optional page H1 heading. Leave blank to use the page heading.
+   * Page & media audit shows the current rendered H1. Enter a replacement here; this now applies across supported website pages.
    */
   h1Override?: string | null;
   /**
@@ -357,6 +359,20 @@ export interface PageSeo {
    * Existing image path or HTTPS URL. An uploaded image takes priority.
    */
   socialImageUrl?: string | null;
+  /**
+   * Optional replacement for this page's lead paragraph. Leave blank to keep the website copy.
+   */
+  introOverride?: string | null;
+  /**
+   * Add extra content sections below the page's existing content.
+   */
+  contentSections?:
+    | {
+        heading: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Optional preferred path on this website. Leave blank to use the page URL.
    */
@@ -406,6 +422,26 @@ export interface AuditLog {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Edit alt text for static website images. The asset stays in the website; this record changes its rendered text alternative.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-image-alts".
+ */
+export interface SiteImageAlt {
+  id: number;
+  imagePath: string;
+  /**
+   * Describe the image when it conveys information. Leave blank only when the image is decorative.
+   */
+  altText?: string | null;
+  /**
+   * Use an empty alt attribute for purely decorative images.
+   */
+  decorative: boolean;
   updatedAt: string;
   createdAt: string;
 }
@@ -586,6 +622,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'audit-logs';
         value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'site-image-alts';
+        value: number | SiteImageAlt;
       } | null)
     | ({
         relationTo: 'mfa-credentials';
@@ -821,6 +861,14 @@ export interface PageSeoSelect<T extends boolean = true> {
   socialDescription?: T;
   socialImage?: T;
   socialImageUrl?: T;
+  introOverride?: T;
+  contentSections?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        id?: T;
+      };
   canonicalPath?: T;
   includeInSitemap?: T;
   indexing?: T;
@@ -860,6 +908,17 @@ export interface AuditLogsSelect<T extends boolean = true> {
         after?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-image-alts_select".
+ */
+export interface SiteImageAltsSelect<T extends boolean = true> {
+  imagePath?: T;
+  altText?: T;
+  decorative?: T;
   updatedAt?: T;
   createdAt?: T;
 }

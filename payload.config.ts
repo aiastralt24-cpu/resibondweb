@@ -10,6 +10,7 @@ import { Users } from "./cms/collections/Users";
 import { TechnicalSEO } from "./cms/globals/TechnicalSEO";
 import { Redirects } from "./cms/collections/Redirects";
 import { AuditLogs } from "./cms/collections/AuditLogs";
+import { SiteImageAlts } from "./cms/collections/SiteImageAlts";
 import { cmsOrigins } from "./lib/cms-origins";
 import { MfaCredentials, MfaEvents } from "./cms/collections/MfaStorage";
 import { randomBytes } from "node:crypto";
@@ -31,7 +32,7 @@ export default buildConfig({
   db: useLocalSQLite
     ? sqliteAdapter({ client: { url: databaseUrl || "file:.data/payload.db" } })
     : postgresAdapter({ pool: { connectionString: cmsAvailable ? databaseUrl : "postgres://disabled:disabled@127.0.0.1:1/disabled" } }),
-  collections: [Users, Media, Products, Solutions, PageSEO, Redirects, AuditLogs, MfaCredentials, MfaEvents],
+  collections: [Users, Media, Products, Solutions, PageSEO, Redirects, AuditLogs, SiteImageAlts, MfaCredentials, MfaEvents],
   globals: [TechnicalSEO],
   plugins: [vercelBlobStorage({
     enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),

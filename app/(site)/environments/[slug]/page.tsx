@@ -1,4 +1,5 @@
 import { SeoHeading } from "@/components/seo-heading";
+import { CmsIntro, CmsPageSections } from "@/components/cms-page-content";
 import type { Metadata as CmsMetadata } from "next";
 import { applyCmsSEO } from "@/lib/cms-seo";
 import type { Metadata } from "next";
@@ -29,8 +30,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Environments", path: "/environments" }, { name: environment, path: `/environments/${slugify(environment)}` }]} />
     <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `${environment} Resibond products`, url: `${base}/environments/${slugify(environment)}`, mainEntity: { "@type": "ItemList", itemListElement: matches.map((product, index) => ({ "@type": "ListItem", position: index + 1, name: product.name, url: `${base}/products/${product.slug}` })) } }} />
     <Breadcrumbs backHref="/environments" backLabel="Environments" items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: "By environment", href: "/environments" }, { label: environment }]} />
-    <header className="page-hero compact-page-hero"><span className="section-index">{matches.length} products</span><SeoHeading path={`/environments/${slugify(environment)}`}>{environment} products.</SeoHeading><p>Use exposure as an initial filter, then confirm the application, surfaces, movement and technical data.</p><Link className="button primary" href="/product-finder">Refine in Product Finder →</Link></header>
+    <header className="page-hero compact-page-hero"><span className="section-index">{matches.length} products</span><SeoHeading path={`/environments/${slugify(environment)}`}>{environment} products.</SeoHeading><CmsIntro path={`/environments/${slugify(environment)}`}>Use exposure as an initial filter, then confirm the application, surfaces, movement and technical data.</CmsIntro><Link className="button primary" href="/product-finder">Refine in Product Finder →</Link></header>
     <section className="section-shell"><div className="product-grid">{matches.map((product) => <ProductCard key={product.slug} product={product} />)}</div></section>
+    <CmsPageSections path={`/environments/${slugify(environment)}`} />
   </>;
 }
 

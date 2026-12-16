@@ -5,6 +5,7 @@ export type Product = {
   range: "Resibond" | "Resibond NXT";
   chemistry: "Acrylic" | "Acetoxy" | "Neutral" | "Hybrid" | "SBS";
   image?: string;
+  imageAlt?: string;
   positioning: string;
   description: string;
   environment: string[];

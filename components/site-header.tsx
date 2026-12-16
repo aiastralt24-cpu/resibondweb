@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 const links=[{href:"/products",label:"Products"},{href:"/solutions",label:"Solutions"},{href:"/substrates",label:"Substrates"},{href:"/product-finder",label:"Product Finder"},{href:"/about",label:"About"}];
 
-export function SiteHeader() {
+export function SiteHeader({ logoAlt = "Resibond" }: { logoAlt?: string }) {
   const pathname=usePathname();
   const [menuOpen,setMenuOpen]=useState(false);
   const menuButtonRef=useRef<HTMLButtonElement>(null);
@@ -25,7 +25,7 @@ export function SiteHeader() {
   return (
     <header className={`site-header ${pathname==="/"?"site-header-home":""}`}>
       <Link className="brand" href="/" aria-label="Resibond home">
-        <Image src="/assets/logos/resibond-logo-white-transparent.png" alt="Resibond" width={180} height={52} priority />
+        <Image src="/assets/logos/resibond-logo-white-transparent.png" alt={logoAlt} width={180} height={52} priority />
       </Link>
       <nav aria-label="Primary navigation">
         {links.map((link)=><Link key={link.href} className={active(link.href)?"active":""} aria-current={active(link.href)?"page":undefined} href={link.href}>{link.label}</Link>)}
@@ -34,7 +34,7 @@ export function SiteHeader() {
         <button ref={menuButtonRef} className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={()=>setMenuOpen(true)}>Menu</button>
         {menuOpen?<nav id="mobile-navigation" aria-label="Mobile navigation">
           <div className="mobile-menu-header">
-            <Link href="/" aria-label="Resibond home" onClick={()=>setMenuOpen(false)}><Image src="/assets/logos/resibond-logo-white-transparent.png" alt="Resibond" width={180} height={52} /></Link>
+            <Link href="/" aria-label="Resibond home" onClick={()=>setMenuOpen(false)}><Image src="/assets/logos/resibond-logo-white-transparent.png" alt={logoAlt} width={180} height={52} /></Link>
             <button ref={closeButtonRef} className="mobile-menu-close" type="button" aria-label="Close menu" onClick={()=>{setMenuOpen(false);menuButtonRef.current?.focus();}}><span aria-hidden>×</span></button>
           </div>
           <div className="mobile-menu-links">

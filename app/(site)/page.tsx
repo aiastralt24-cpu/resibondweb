@@ -4,7 +4,7 @@ import type { Metadata as CmsMetadata } from "next";
 import { applyCmsSEO } from "@/lib/cms-seo";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import { SiteImage } from "@/components/site-image";
 import Link from "next/link";
 import { HomeHeroSlider } from "@/components/home-hero-slider";
 import { ProductCard } from "@/components/product-card";
@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/json-ld";
 import { getProducts, getSolutions } from "@/lib/catalog-data";
 import { solutionBySlug } from "@/lib/solutions";
 import { siteUrl } from "@/lib/seo";
+import { CmsPageSections } from "@/components/cms-page-content";
 
 const baseMetadata = staticSeo["/"];
 
@@ -109,7 +110,7 @@ export default async function HomePage() {
           <Link className="shade-feature-link" href="/products/neutral-3010">Explore Neutral 3010 <span aria-hidden="true">→</span></Link>
         </div>
         <Link className="shade-feature-product" href="/products/neutral-3010" aria-label="View Neutral 3010 product details">
-          <Image src="/assets/products/Neutral 3010_2026.png" alt="Resibond Neutral 3010 sealant cartridge" width={420} height={880} />
+          <SiteImage src="/assets/products/Neutral 3010_2026.png" alt="Resibond Neutral 3010 sealant cartridge" width={420} height={880} />
         </Link>
       </section>
       <section className="section-shell"><div className="section-heading"><span className="section-index">Featured range</span><h2>Different products for different jobs.</h2><Link className="text-link" href="/products">View all products →</Link></div><div className="product-grid">{featured.map((product) => <ProductCard key={product.slug} product={product} context="homepage" />)}</div></section>
@@ -133,6 +134,7 @@ export default async function HomePage() {
         </div>
       </section>
       <section className="enquiry-band"><div><span className="section-index">Project enquiry</span><h2>Need help specifying the right product?</h2></div><Link className="button gold" href="/contact?source=homepage">Talk to the Resibond team →</Link></section>
+      <CmsPageSections path="/" />
     </>
   );
 }

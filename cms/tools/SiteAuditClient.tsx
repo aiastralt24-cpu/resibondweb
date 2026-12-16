@@ -13,6 +13,12 @@ export function SiteAuditClient() {
   const [section, setSection] = useState<"pages" | "media">("pages");
   const [search, setSearch] = useState("");
   const [needsReview, setNeedsReview] = useState(false);
+  const [editingH1, setEditingH1] = useState("");
+  const [h1Draft, setH1Draft] = useState("");
+  const [editingImage, setEditingImage] = useState("");
+  const [altDraft, setAltDraft] = useState("");
+  const [decorativeDraft, setDecorativeDraft] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const run = async () => {
@@ -24,6 +30,28 @@ export function SiteAuditClient() {
       setAudit(data);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The site audit could not be completed."); }
     finally { setBusy(false); }
+  };
+  const saveH1 = async (path: string) => {
+    setSaving(true); setError("");
+    try {
+      const response = await fetch("/api/seo-tools", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save-h1", path, h1: h1Draft }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The H1 could not be saved.");
+      setAudit(current => current && ({ ...current, pages: current.pages.map(page => page.path === path ? { ...page, h1: [data.h1], h1Count: 1 } : page) }));
+      setEditingH1("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "The H1 could not be saved."); }
+    finally { setSaving(false); }
+  };
+  const saveAlt = async (src: string) => {
+    setSaving(true); setError("");
+    try {
+      const response = await fetch("/api/seo-tools", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save-image-alt", path: src, altText: altDraft, decorative: decorativeDraft }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The image alt text could not be saved.");
+      setAudit(current => current && ({ ...current, media: current.media.map(item => item.src === src ? { ...item, alt: data.decorative ? "" : data.altText, decorative: data.decorative, missingAlt: !data.decorative && !data.altText } : item) }));
+      setEditingImage("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "The image alt text could not be saved."); }
+    finally { setSaving(false); }
   };
   const pages = useMemo(() => (audit?.pages || []).filter(page => {
     const text = (page.path + " " + page.title + " " + page.h1.join(" ")).toLowerCase();
@@ -65,6 +93,10 @@ export function SiteAuditClient() {
           <td><a className={styles.path} href={page.path} target="_blank" rel="noreferrer">{page.path}</a><small>{page.title || page.error || "HTTP " + page.status}</small>{page.description && <small>{page.description}</small>}</td>
           <td>{page.h1.length ? page.h1.map((heading, index) => <div key={index}>{heading}</div>) : <span className={styles.issue}>Missing H1</span>}
             {page.h1Count > 1 && <small className={styles.issue}>{page.h1Count} H1 tags found</small>}
+            {editingH1 === page.path ? <form className={styles.inlineEdit} onSubmit={event => { event.preventDefault(); void saveH1(page.path); }}>
+              <input aria-label={`H1 for ${page.path}`} maxLength={240} value={h1Draft} onChange={event => setH1Draft(event.target.value)} />
+              <button disabled={saving}>{saving ? "Saving…" : "Save H1"}</button><button type="button" onClick={() => setEditingH1("")}>Cancel</button>
+            </form> : <button className={styles.edit} onClick={() => { setEditingH1(page.path); setH1Draft(page.h1[0] || ""); }}>Edit H1</button>}
           </td>
           <td>{page.images.length} found{page.images.some(image => image.missingAlt) && <small className={styles.issue}>{page.images.filter(image => image.missingAlt).length} without alt text</small>}</td>
           <td><div>{page.indexing === "noindex" ? <span className={styles.issue}>Noindex</span> : <span className={styles.good}>Indexable</span>}</div><small>Canonical: {page.canonicalPath === page.path ? "Self" : page.canonicalPath}</small><small className={page.sitemap ? styles.good : styles.issue}>Sitemap: {page.sitemap ? "Included" : "Excluded"}</small></td>
@@ -73,7 +105,13 @@ export function SiteAuditClient() {
         <div className={styles.tableWrap}><table><thead><tr><th>Image</th><th>Current alt text</th><th>Used on</th><th>Status</th></tr></thead>
           <tbody>{media.map(item => <tr key={item.src}>
             <td><div className={styles.mediaCell}><img src={item.src} alt="" loading="lazy" /><a className={styles.mediaPath} href={item.src} target="_blank" rel="noreferrer">{item.src}</a></div></td>
-            <td>{item.alt || (item.decorative ? <span className={styles.muted}>Marked decorative</span> : <span className={styles.issue}>Missing alt text</span>)}</td>
+            <td>{item.alt || (item.decorative ? <span className={styles.muted}>Marked decorative</span> : <span className={styles.issue}>Missing alt text</span>)}
+              {editingImage === item.src ? <form className={styles.inlineEdit} onSubmit={event => { event.preventDefault(); void saveAlt(item.src); }}>
+                <input aria-label={`Alt text for ${item.src}`} maxLength={500} disabled={decorativeDraft} value={altDraft} onChange={event => setAltDraft(event.target.value)} />
+                <label><input type="checkbox" checked={decorativeDraft} onChange={event => setDecorativeDraft(event.target.checked)} /> Decorative</label>
+                <button disabled={saving}>{saving ? "Saving…" : "Save alt"}</button><button type="button" onClick={() => setEditingImage("")}>Cancel</button>
+              </form> : <button className={styles.edit} onClick={() => { setEditingImage(item.src); setAltDraft(item.alt || ""); setDecorativeDraft(item.decorative); }}>Edit alt text</button>}
+            </td>
             <td>{item.pages.map(path => <a key={path} className={styles.pageChip} href={path} target="_blank" rel="noreferrer">{path}</a>)}</td>
             <td><span className={item.missingAlt ? styles.issue : styles.good}>{item.missingAlt ? "Needs alt text" : item.decorative ? "Decorative" : "Has alt text"}</span></td>
           </tr>)}</tbody></table>{!media.length && <p className={styles.noResults}>No images match these filters.</p>}</div>}

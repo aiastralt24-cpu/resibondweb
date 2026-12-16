@@ -32,7 +32,7 @@ export const PageSEO: CollectionConfig = {
       { label: "Search", fields: [
         { name: "seoTitle", type: "text", admin: { description: "Full search result title, including the brand if desired." } },
         { name: "seoDescription", type: "textarea", admin: { description: "Search result description. Aim for roughly 150–160 characters." } },
-        { name: "h1Override", type: "text", admin: { description: "Optional page H1 heading. Leave blank to use the page heading." } },
+        { name: "h1Override", type: "text", admin: { description: "Page & media audit shows the current rendered H1. Enter a replacement here; this now applies across supported website pages." } },
         { name: "focusKeyword", type: "text", admin: { description: "Editorial keyword for this page. This is not emitted as a meta keywords tag." } },
         { name: "secondaryKeywords", type: "textarea", admin: { description: "Optional related terms for editorial planning." } },
         { name: "searchPreview", type: "ui", admin: { components: { Field: "/cms/tools/SeoPreview#SeoPreview" } } },
@@ -42,6 +42,13 @@ export const PageSEO: CollectionConfig = {
         { name: "socialDescription", type: "textarea" },
         { name: "socialImage", type: "upload", relationTo: "media", admin: { description: "Image used when sharing this page on social platforms." } },
         { name: "socialImageUrl", type: "text", admin: { description: "Existing image path or HTTPS URL. An uploaded image takes priority." }, validate: (value: unknown) => !value || (typeof value === "string" && (/^\/(?!\/)/.test(value) || /^https:\/\//i.test(value))) || "Use a site path or HTTPS URL." },
+      ] },
+      { label: "Page content", fields: [
+        { name: "introOverride", type: "textarea", admin: { description: "Optional replacement for this page's lead paragraph. Leave blank to keep the website copy." } },
+        { name: "contentSections", type: "array", fields: [
+          { name: "heading", type: "text", required: true },
+          { name: "body", type: "textarea", required: true },
+        ], admin: { description: "Add extra content sections below the page's existing content." } },
       ] },
       { label: "Indexing & sitemap", fields: [
         { name: "canonicalPath", type: "text", admin: { description: "Optional preferred path on this website. Leave blank to use the page URL." }, validate: (value: unknown) => !value || validPath(value) || "Enter a valid website path." },

@@ -12,7 +12,7 @@ export type ApplicationEntry = {
   slug: string;
   category: Category;
   aliases: string[];
-  products: Array<{ name: string; slug: string; image?: string }>;
+  products: Array<{ name: string; slug: string; image?: string; imageAlt?: string }>;
 };
 
 const popularSlugs = ["weatherproofing", "sanitary-sealing", "glazing", "mounting"];
@@ -27,7 +27,7 @@ function applicationDescription(entry: ApplicationEntry) {
   return `${productNames} ${entry.products.length === 1 ? "is" : "are"} recommended for this application.`;
 }
 
-export function ApplicationDirectory({ entries, heading }: { heading?: string; entries: ApplicationEntry[] }) {
+export function ApplicationDirectory({ entries, heading, description }: { heading?: string; description?: string; entries: ApplicationEntry[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof categories)[number]>("All");
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
@@ -43,7 +43,7 @@ export function ApplicationDirectory({ entries, heading }: { heading?: string; e
       <div className="internal-page-hero__copy">
         <span className="section-index">Application directory · {entries.length} jobs</span>
         <h1>{heading || "Find by application."}</h1>
-        <p>Search by application, surface or project need.</p>
+        <p>{description || "Search by application, surface or project need."}</p>
       </div>
     </header>
 
@@ -66,7 +66,7 @@ export function ApplicationDirectory({ entries, heading }: { heading?: string; e
         {popular.map((entry, index) => {
           const product = entry.products[0];
           return <Link className={`popular-application popular-${index + 1}`} href={`/applications/${entry.slug}`} key={entry.slug}>
-            <div className="popular-visual">{product?.image ? <Image src={product.image} alt={`${product.name} product pack`} width={160} height={300} priority={index === 0} /> : <span>{String(index + 1).padStart(2, "0")}</span>}</div>
+            <div className="popular-visual">{product?.image ? <Image src={product.image} alt={product.imageAlt || `${product.name} product pack`} width={160} height={300} priority={index === 0} /> : <span>{String(index + 1).padStart(2, "0")}</span>}</div>
             <div><span>{entry.category}</span><h3>{entry.name}</h3><p>{applicationDescription(entry)}</p><strong>Explore application <Arrow /></strong></div>
           </Link>;
         })}

@@ -1,4 +1,5 @@
 import { SeoHeading } from "@/components/seo-heading";
+import { CmsIntro, CmsPageSections } from "@/components/cms-page-content";
 import { staticSeo } from "@/lib/seo-defaults";
 import type { Metadata as CmsMetadata } from "next";
 import { applyCmsSEO } from "@/lib/cms-seo";
@@ -22,7 +23,7 @@ export default async function Page({
       <section className="contact-enquiry" aria-labelledby="contact-title">
         <div className="contact-intro">
           <SeoHeading path={"/contact"} id="contact-title">Tell us what you’re working on.</SeoHeading>
-          <p>Tell us the product, surfaces and application. We’ll direct your enquiry to the right team.</p>
+          <CmsIntro path="/contact">Tell us the product, surfaces and application. We’ll direct your enquiry to the right team.</CmsIntro>
           <div className="contact-response-time">
             <span aria-hidden="true" />
             Usually answered within one business day.
@@ -45,6 +46,7 @@ export default async function Page({
           <div><strong>Registered &amp; corporate office</strong><span>“Astral House”, 207/1, Behind Rajpath Club, Off S.G. Highway, Ahmedabad 380059, Gujarat</span></div>
         </address>
       </section>
+      <CmsPageSections path="/contact" />
     </div>
   );
 }

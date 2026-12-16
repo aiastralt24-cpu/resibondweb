@@ -61,7 +61,7 @@ function Arrow() {
   return <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h13M14 7l5 5-5 5" /></svg>;
 }
 
-export function SubstrateDirectory({ entries, heading }: { heading?: string; entries: SubstrateEntry[] }) {
+export function SubstrateDirectory({ entries, heading, description }: { heading?: string; description?: string; entries: SubstrateEntry[] }) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const entryByName = useMemo(() => new Map(entries.map((entry) => [entry.name, entry])), [entries]);
@@ -84,7 +84,7 @@ export function SubstrateDirectory({ entries, heading }: { heading?: string; ent
       <div className="internal-page-hero__copy">
         <span className="section-index">Substrate directory · {entries.length} surfaces</span>
         <h1>{heading || "Start with the surface."}</h1>
-        <p>Choose the material you need to seal or bond. We’ll show the products listed for it. Coatings and finishes can affect compatibility.</p>
+        <p>{description || "Choose the material you need to seal or bond. We’ll show the products listed for it. Coatings and finishes can affect compatibility."}</p>
       </div>
     </header>
     <section className="directory-tools-band substrate-search-panel" aria-label="Search substrate directory">

@@ -1,4 +1,5 @@
 import { SeoHeading } from "@/components/seo-heading";
+import { CmsIntro, CmsPageSections } from "@/components/cms-page-content";
 import type { Metadata as CmsMetadata } from "next";
 import { applyCmsSEO } from "@/lib/cms-seo";
 import type { Metadata } from "next";
@@ -27,8 +28,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Chemistries", path: "/chemistries" }, { name: chemistry, path: `/chemistries/${slugify(chemistry)}` }]} />
     <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: `${chemistry} sealants and adhesives`, description: `Resibond ${chemistry.toLowerCase()} products organised by application and environment.`, url: `${siteUrl}/chemistries/${slugify(chemistry)}`, mainEntity: { "@type": "ItemList", numberOfItems: matches.length, itemListElement: matches.map((product, index) => ({ "@type": "ListItem", position: index + 1, name: product.name, url: `${siteUrl}/products/${product.slug}` })) } }} />
     <Breadcrumbs backHref="/chemistries" backLabel="Chemistries" items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: "By chemistry", href: "/chemistries" }, { label: chemistry }]} />
-    <header className="page-hero"><span className="section-index">Chemistry guide</span><SeoHeading path={`/chemistries/${slugify(chemistry)}`}>{chemistry} products from Resibond.</SeoHeading><p>Compare products in this chemistry, then review the application and surface guidance.</p></header>
+    <header className="page-hero"><span className="section-index">Chemistry guide</span><SeoHeading path={`/chemistries/${slugify(chemistry)}`}>{chemistry} products from Resibond.</SeoHeading><CmsIntro path={`/chemistries/${slugify(chemistry)}`}>Compare products in this chemistry, then review the application and surface guidance.</CmsIntro></header>
     <section className="section-shell"><div className="product-grid">{matches.map((product) => <ProductCard key={product.slug} product={product} />)}</div></section>
+    <CmsPageSections path={`/chemistries/${slugify(chemistry)}`} />
   </>;
 }
 

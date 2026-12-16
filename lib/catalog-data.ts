@@ -3,6 +3,7 @@ import { products as localProducts } from "@/lib/catalog";
 import type { SolutionHub } from "@/lib/solutions";
 import { solutions as localSolutions } from "@/lib/solutions";
 import { cmsContentEnabled } from "./cms-runtime";
+import { getSiteImageAlt } from "./site-image-alt";
 
 type PayloadProduct = Partial<Product> & {
   id?: string | number;
@@ -23,6 +24,7 @@ type PayloadProduct = Partial<Product> & {
 };
 
 const cmsConfigured = cmsContentEnabled();
+const placeholderPackImage = "/assets/logos/RESIBOND NXT LOGO-02 1.jpg";
 
 function strings(value: Array<{ value: string }> | string[] | undefined): string[] {
   if (!value) return [];
@@ -33,14 +35,16 @@ function mediaUrl(value: PayloadProduct["imageFile"] | PayloadProduct["tdsFile"]
   return value && typeof value === "object" ? value.url || undefined : undefined;
 }
 
-function fromPayload(record: PayloadProduct): Product {
+async function fromPayload(record: PayloadProduct): Promise<Product> {
+  const image = mediaUrl(record.imageFile) || record.imageURL || undefined;
   return {
     updatedAt: record.updatedAt || undefined,
     slug: record.slug || "",
     name: record.name || "",
     range: record.range || "Resibond",
     chemistry: record.chemistry || "Acrylic",
-    image: mediaUrl(record.imageFile) || record.imageURL || undefined,
+    image,
+    imageAlt: await getSiteImageAlt(image || placeholderPackImage, image ? `${record.name || "Product"} product pack` : "Resibond NXT"),
     positioning: record.positioning || "",
     description: record.description || "",
     environment: strings(record.environment),
@@ -65,7 +69,7 @@ export async function getProducts(): Promise<Product[]> {
   const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
   const payload = await getPayload({ config });
   const result = await payload.find({ collection: "products", where: { _status: { equals: "published" } }, limit: 1000, depth: 1, pagination: false, sort: "name" });
-  return result.docs.map((doc) => fromPayload(doc as unknown as PayloadProduct));
+  return Promise.all(result.docs.map((doc) => fromPayload(doc as unknown as PayloadProduct)));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
@@ -73,7 +77,7 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
   const payload = await getPayload({ config });
   const result = await payload.find({ collection: "products", where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] }, limit: 1, depth: 1 });
-  return result.docs[0] ? fromPayload(result.docs[0] as unknown as PayloadProduct) : undefined;
+  return result.docs[0] ? await fromPayload(result.docs[0] as unknown as PayloadProduct) : undefined;
 }
 
 type PayloadSolution = Partial<SolutionHub> & {
