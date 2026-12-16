@@ -12,8 +12,9 @@ export function SeoPreview() {
   }));
   return <section className={styles.preview}>
     <h3>Search and social preview</h3>
+    <p className={styles.previewHint}>Updates as you edit the search and sharing fields.</p>
     <div className={styles.previewCard}>
-      <small>Resibond · {values.path}</small>
+      <small>Search result · Resibond · {values.path}</small>
       <strong>{values.title || "Search title"}</strong>
       <p>{values.description || "Search description"}</p>
     </div>

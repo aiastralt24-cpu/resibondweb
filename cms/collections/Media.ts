@@ -1,5 +1,6 @@
 import { cmsMfaAuthorized } from "../../lib/cms-mfa-access";
 import type { CollectionConfig } from "payload";
+import { logCollectionChange, logCollectionDelete } from "../audit-log";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -8,6 +9,7 @@ export const Media: CollectionConfig = {
     staticDir: "public/cms-media",
   },
   admin: { useAsTitle: "filename", defaultColumns: ["filename", "mimeType", "filesize"] },
+  hooks: { afterChange: [logCollectionChange], afterDelete: [logCollectionDelete] },
   access: {
     read: () => true,
     create: ({ req }) => cmsMfaAuthorized(req),

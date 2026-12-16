@@ -1,5 +1,6 @@
 import { cmsMfaAuthorized } from "../../lib/cms-mfa-access";
 import type { CollectionConfig } from "payload";
+import { logCollectionChange, logCollectionDelete } from "../audit-log";
 
 const isAdmin = async ({ req }: any): Promise<boolean> => (req.user as { role?: string } | null)?.role === "admin" && await cmsMfaAuthorized(req);
 
@@ -21,6 +22,8 @@ export const Users: CollectionConfig = {
     unlock: isAdmin,
   },
   hooks: {
+    afterChange: [logCollectionChange],
+    afterDelete: [logCollectionDelete],
     beforeValidate: [async ({ data, req }) => {
       if (!data) return data;
       if (!req.user) {

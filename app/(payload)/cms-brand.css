@@ -15,3 +15,14 @@ html[data-theme='dark'] .resibond-cms-logo .resibond-cms-logo-light { display: n
 html[data-theme='dark'] .resibond-cms-logo .resibond-cms-logo-dark { display: block; }
 .resibond-cms-icon { color: #083451; }
 html[data-theme='dark'] .resibond-cms-icon { color: #fff; }
+
+.resibond-workspace-nav { display: grid; gap: 4px; margin: 12px 0 16px; }
+.resibond-nav-caption { color: var(--theme-elevation-500); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 0 10px 5px; }
+.resibond-nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; color: var(--theme-text); text-decoration: none; font-size: 14px; font-weight: 550; }
+.resibond-nav-link:hover, .resibond-nav-link.is-active { background: var(--theme-elevation-100); }
+.resibond-nav-link.is-active { color: #12658c; box-shadow: inset 3px 0 #12658c; }
+html[data-theme='dark'] .resibond-nav-link.is-active { color: #88d6ff; }
+.resibond-nav-link svg { flex-shrink: 0; }
+.resibond-nav-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.resibond-nav-security { border-top: 1px solid var(--theme-elevation-200); padding-top: 10px; }
+.nav-group__label { font-weight: 650; }

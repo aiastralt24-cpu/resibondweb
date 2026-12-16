@@ -73,6 +73,7 @@ export interface Config {
     solutions: Solution;
     'page-seo': PageSeo;
     redirects: Redirect;
+    'audit-logs': AuditLog;
     'mfa-credentials': MfaCredential;
     'mfa-events': MfaEvent;
     'payload-kv': PayloadKv;
@@ -89,6 +90,7 @@ export interface Config {
     solutions: SolutionsSelect<false> | SolutionsSelect<true>;
     'page-seo': PageSeoSelect<false> | PageSeoSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'mfa-credentials': MfaCredentialsSelect<false> | MfaCredentialsSelect<true>;
     'mfa-events': MfaEventsSelect<false> | MfaEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -383,6 +385,31 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * A read-only record of content and SEO changes made in the CMS.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs".
+ */
+export interface AuditLog {
+  id: number;
+  actorEmail: string;
+  actorRole: string;
+  action: 'create' | 'update' | 'delete';
+  entity: string;
+  documentId: string;
+  documentLabel: string;
+  changes?:
+    | {
+        field: string;
+        before?: string | null;
+        after?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mfa-credentials".
  */
@@ -555,6 +582,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'audit-logs';
+        value: number | AuditLog;
       } | null)
     | ({
         relationTo: 'mfa-credentials';
@@ -807,6 +838,28 @@ export interface RedirectsSelect<T extends boolean = true> {
   destination?: T;
   status?: T;
   enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  actorEmail?: T;
+  actorRole?: T;
+  action?: T;
+  entity?: T;
+  documentId?: T;
+  documentLabel?: T;
+  changes?:
+    | T
+    | {
+        field?: T;
+        before?: T;
+        after?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

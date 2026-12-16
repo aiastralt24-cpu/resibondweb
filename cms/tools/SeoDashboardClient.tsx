@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Search, ArrowRight, Link2, ScanSearch } from "lucide-react";
 import type { SeoRow } from "@/lib/seo-audit";
 import styles from "./seo.module.css";
 
@@ -18,6 +19,10 @@ export function SeoDashboardClient({ rows, consoleConfigured }: { rows: SeoRow[]
   const [redirects, setRedirects] = useState<{ results: Trace[]; total: number } | null>(null);
   const [consoleData, setConsoleData] = useState<ConsoleData | null>(null);
   const [panel, setPanel] = useState("");
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (panel && !busy) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [panel, busy]);
   const kinds = ["All", ...new Set(rows.map(row => row.pageType || "Page"))].filter((v, i, a) => a.indexOf(v) === i);
   const filtered = rows.filter(row => (kind === "All" || row.pageType === kind) &&
     (!issuesOnly || row.checks.length > 0) && (row.path + " " + (row.seoTitle || "")).toLowerCase().includes(search.toLowerCase()));
@@ -43,11 +48,14 @@ export function SeoDashboardClient({ rows, consoleConfigured }: { rows: SeoRow[]
         ["Noindex", rows.filter(r => r.indexing === "noindex").length]].map(([label, value]) =>
         <div className={styles.stat} key={label}><strong>{value}</strong><span>{label}</span></div>)}
     </div>
-    <section className={styles.tools}>
-      <button disabled={busy} onClick={() => run("redirects")}>Check redirects</button>
-      <button disabled={busy || !consoleConfigured} onClick={() => run("search-console")}>Read Search Console</button>
+    <section className={styles.tools} aria-label="Technical checks">
+      <span className={styles.toolLabel}>Technical checks</span>
+      <a href="/cms/site-audit" className={styles.auditLink}><ScanSearch size={16} aria-hidden="true" /> Audit pages & media</a>
+      <button disabled={busy} onClick={() => run("redirects")}><Link2 size={16} aria-hidden="true" /> Check redirects</button>
+      <button disabled={busy || !consoleConfigured} onClick={() => run("search-console")}><ScanSearch size={16} aria-hidden="true" /> Read Search Console</button>
       {!consoleConfigured && <small>Search Console is not configured.</small>}
     </section>
+    <div ref={resultRef}>
     {busy && <p role="status">Running check…</p>}
     {error && <p role="alert">{error}</p>}
     {!busy && !error && panel === "audit" && inspection && <section className={styles.result}>
@@ -68,9 +76,10 @@ export function SeoDashboardClient({ rows, consoleConfigured }: { rows: SeoRow[]
       {([["Top pages", consoleData.pages], ["Top queries", consoleData.queries]] as const).map(([label, items]) =>
         <div key={label}><h3>{label}</h3><ul>{items.map((item, i) => <li key={i}>{item.keys?.join(", ")} · {item.clicks} clicks · {item.impressions} impressions</li>)}</ul></div>)}
     </section>}
+    </div>
     <section><h2>Website pages</h2>
       <div className={styles.filters}>
-        <label>Search<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Path or title" /></label>
+        <label>Search<span className={styles.searchInput}><Search size={17} aria-hidden="true" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Path or title" /></span></label>
         <label>Page type<select value={kind} onChange={e => setKind(e.target.value)}>{kinds.map(k => <option key={k}>{k}</option>)}</select></label>
         <label className={styles.checkbox}><input type="checkbox" checked={issuesOnly} onChange={e => setIssuesOnly(e.target.checked)} /> Checks only</label>
       </div>
@@ -78,8 +87,8 @@ export function SeoDashboardClient({ rows, consoleConfigured }: { rows: SeoRow[]
         <tbody>{filtered.map(row => <tr key={row.id}>
           <td><b>{row.path}</b><small>{row.pageType || "Page"}</small></td>
           <td>{row.seoTitle || "—"}</td>
-          <td>{row.checks.length ? <details><summary>{row.checks.length} to review</summary><ul>{row.checks.map(check => <li key={check.label}><b>{check.label}</b> · {check.detail}</li>)}</ul></details> : "Clear"}</td>
-          <td><div className={styles.actions}><a href={editUrl(row.id)}>Edit SEO</a><button disabled={busy} onClick={() => run("audit", row.path)}>Inspect</button></div></td>
+          <td>{row.checks.length ? <details><summary><span className={styles.review}>{row.checks.length} to review</span></summary><ul>{row.checks.map(check => <li key={check.label}><b>{check.label}</b> · {check.detail}</li>)}</ul></details> : <span className={styles.clear}>Clear</span>}</td>
+          <td><div className={styles.actions}><a href={editUrl(row.id)}>Edit SEO <ArrowRight size={14} aria-hidden="true" /></a><button disabled={busy} onClick={() => run("audit", row.path)}>Inspect</button></div></td>
         </tr>)}</tbody></table></div>
       {!filtered.length && <p>No matching pages.</p>}
     </section>

@@ -1,6 +1,7 @@
 import { cmsMfaAuthorized } from "../../lib/cms-mfa-access";
 import type { GlobalConfig } from "payload";
 import { defaultAIIntro, defaultRobotRules, normalizeRobotRules } from "@/lib/seo-settings-defaults";
+import { logGlobalChange } from "../audit-log";
 
 const validPath = (value: unknown) => typeof value === "string" && /^\/(?!\/)[a-zA-Z0-9/_\-.]*$/.test(value) && !value.includes("..") && !value.includes("//");
 const paths = (value: unknown) => !value || (typeof value === "string" && value.split(/\r?\n/).filter(Boolean).every(validPath)) || "Enter one valid website path per line.";
@@ -11,6 +12,7 @@ export const TechnicalSEO: GlobalConfig = {
   admin: { group: "SEO", description: "Manage the generated sitemap, crawler rules and AI discovery file." },
   access: { read: ({ req }) => cmsMfaAuthorized(req), update: ({ req }) => cmsMfaAuthorized(req) },
   hooks: {
+    afterChange: [logGlobalChange],
     afterRead: [({ doc }) => ({ ...doc, robotRules: normalizeRobotRules(doc.robotRules) })],
     beforeChange: [({ data }) => data?.robotRules ? { ...data, robotRules: normalizeRobotRules(data.robotRules) } : data],
   },
