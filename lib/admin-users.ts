@@ -55,6 +55,4 @@ export async function inviteStaff(input:{email:string;full_name:string;role:Admi
 export async function recordLeadActivity(input:{leadType:"enquiries"|"tds_downloads";leadId:string;actor:AdminUser;action:string;changes:unknown}){await rest("lead_activities",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({lead_type:input.leadType,lead_id:input.leadId,actor_user_id:input.actor.user_id==="legacy-admin"?null:input.actor.user_id,actor_name:input.actor.full_name,action:input.action,changes:input.changes})});}
 export async function listLeadActivities(leadType:"enquiries"|"tds_downloads",leadId:string){if(!adminConfig())return [];return rest<Array<{id:string;created_at:string;actor_name:string;action:string;changes:Record<string,unknown>}>>(`lead_activities?lead_type=eq.${leadType}&lead_id=eq.${encodeURIComponent(leadId)}&select=*&order=created_at.desc&limit=100`);}
 
-export function canManageUsers(user:AdminUser){return user.role==="super_admin";}
-export function canEditLeads(user:AdminUser){return user.role!=="viewer";}
-export function canAccessTeam(user:AdminUser,team:string|undefined){return user.role==="super_admin"||user.role==="manager"||!team||team===user.team;}
+export function canManageUsers(user:AdminUser){return user.active && user.role==="super_admin";}

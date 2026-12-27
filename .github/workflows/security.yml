@@ -1,0 +1,66 @@
+name: Security regression
+on:
+  push:
+    branches: ['codex/security-readiness']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test portal migrations and grants on a disposable server
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: disposable-ci-only
+        run: |
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role bypassrls;
+          create schema auth;
+          create table auth.users (id uuid primary key);
+          alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+          SQL
+          for migration in supabase/migrations/*.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/portal_access.sql
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - name: Verify both CMS configurations using temporary credentials
+        run: |
+          export PAYLOAD_SECRET="$(openssl rand -hex 32)"
+          npm run test:security
+          TEST_CMS_CONTENT=true npm run test:security
+      - name: Review dependency advisories even if tests fail
+        if: always()
+        run: npm audit --audit-level=high

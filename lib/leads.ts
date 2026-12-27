@@ -1,3 +1,4 @@
+import { canEditLeads, leadScope, type LeadTableName } from "./lead-access";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -38,9 +39,62 @@ async function insert(table:"enquiries"|"tds_downloads",input:EnquiryInput|TdsIn
 
 export const createEnquiry=(input:EnquiryInput)=>insert("enquiries",input);
 export const createTdsLead=(input:TdsInput)=>insert("tds_downloads",input);
-export async function listLeads(table:"enquiries"|"tds_downloads",actor?:AdminUser){const config=supabaseConfig();if(config){const teamFilter=table==="enquiries"&&actor&&(actor.role==="agent"||actor.role==="viewer")?`&assigned_team=eq.${encodeURIComponent(actor.team)}`:"";const response=await fetch(`${config.url}/rest/v1/${table}?select=*&order=created_at.desc&limit=500${teamFilter}`,{headers:headers(config.key),cache:"no-store"});if(!response.ok)throw new Error("Unable to load leads.");return await response.json() as LeadRecord[];}const rows=(await localData())[table];return table==="enquiries"&&actor&&(actor.role==="agent"||actor.role==="viewer")?rows.filter((lead)=>lead.assigned_team===actor.team):rows;}
-export async function getLead(table:"enquiries"|"tds_downloads",id:string){const config=supabaseConfig();if(config){const response=await fetch(`${config.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}&select=*&limit=1`,{headers:headers(config.key),cache:"no-store"});if(!response.ok)throw new Error("Unable to load lead.");return (await response.json() as LeadRecord[])[0]||null;}return (await localData())[table].find((lead)=>lead.id===id)||null;}
-export async function updateLead(table:"enquiries"|"tds_downloads",id:string,changes:LeadChanges){const config=supabaseConfig();if(config){const response=await fetch(`${config.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",headers:{...headers(config.key),Prefer:"return=representation"},body:JSON.stringify(changes),cache:"no-store"});if(!response.ok)throw new Error("Unable to update lead.");return (await response.json())[0] as LeadRecord;}if(process.env.NODE_ENV==="production")throw new Error("Lead database is not configured.");const data=await localData();const index=data[table].findIndex((lead)=>lead.id===id);if(index<0)throw new Error("Lead not found.");data[table][index]={...data[table][index],...changes} as LeadRecord;await fs.mkdir(path.dirname(localFile),{recursive:true});await fs.writeFile(localFile,JSON.stringify(data,null,2));return data[table][index];}
+function teamFilter(scope: NonNullable<ReturnType<typeof leadScope>>) {
+  return scope === "all" ? "" : `&assigned_team=eq.${encodeURIComponent(scope)}`;
+}
+
+export async function listLeads(table: LeadTableName, actor: AdminUser) {
+  const scope = leadScope(table, actor);
+  if (!scope) return [];
+  const config = supabaseConfig();
+  if (config) {
+    const response = await fetch(`${config.url}/rest/v1/${table}?select=*&order=created_at.desc&limit=500${teamFilter(scope)}`,
+      { headers: headers(config.key), cache: "no-store" });
+    if (!response.ok) throw new Error("Unable to load leads.");
+    return await response.json() as LeadRecord[];
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("Lead database is not configured.");
+  const rows = (await localData())[table];
+  return rows.filter(row => scope === "all" || row.assigned_team === scope);
+}
+
+export async function getLead(table: LeadTableName, id: string, actor: AdminUser) {
+  const scope = leadScope(table, actor);
+  if (!scope) return null;
+  const config = supabaseConfig();
+  if (config) {
+    const response = await fetch(`${config.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}&select=*&limit=1${teamFilter(scope)}`,
+      { headers: headers(config.key), cache: "no-store" });
+    if (!response.ok) throw new Error("Unable to load lead.");
+    return (await response.json() as LeadRecord[])[0] ?? null;
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("Lead database is not configured.");
+  return (await localData())[table].find(row => row.id === id && (scope === "all" || row.assigned_team === scope)) ?? null;
+}
+
+export async function updateLead(table: LeadTableName, id: string, changes: LeadChanges, actor: AdminUser) {
+  const scope = leadScope(table, actor);
+  if (!scope || !canEditLeads(actor)) return null;
+  if (scope !== "all" && "assigned_team" in changes && changes.assigned_team !== scope) return null;
+  const config = supabaseConfig();
+  if (config) {
+    // Recheck ownership in the mutation itself in case another user transferred the lead.
+    const response = await fetch(`${config.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}${teamFilter(scope)}`, {
+      method: "PATCH", headers: { ...headers(config.key), Prefer: "return=representation" },
+      body: JSON.stringify(changes), cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Unable to update lead.");
+    return (await response.json() as LeadRecord[])[0] ?? null;
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("Lead database is not configured.");
+  const data = await localData();
+  const index = data[table].findIndex(row => row.id === id && (scope === "all" || row.assigned_team === scope));
+  if (index < 0) return null;
+  data[table][index] = { ...data[table][index], ...changes } as LeadRecord;
+  await fs.mkdir(path.dirname(localFile), { recursive: true });
+  await fs.writeFile(localFile, JSON.stringify(data, null, 2));
+  return data[table][index];
+}
 
 export function routeEnquiry(category:EnquiryCategory){const routing:Record<EnquiryCategory,{team:EnquiryTeam;priority:LeadPriority}>={"product-selection":{team:"technical",priority:"normal"},"technical-support":{team:"technical",priority:"high"},"project-specification":{team:"sales",priority:"high"},"dealer-distributor":{team:"distribution",priority:"normal"},"product-availability":{team:"sales",priority:"normal"},"technical-document":{team:"technical",priority:"normal"},complaint:{team:"quality",priority:"urgent"},general:{team:"customer-care",priority:"normal"}};return routing[category];}
 export function clean(value:unknown,max=200){return typeof value==="string"?value.trim().slice(0,max):"";}

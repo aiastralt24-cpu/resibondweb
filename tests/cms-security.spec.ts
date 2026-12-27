@@ -19,6 +19,12 @@ test("CMS blocks password-only and sibling-origin writes while allowing MFA admi
   test.setTimeout(150000);
   const robots = await page.request.get("/robots.txt");
   expect(robots.status()).toBe(200);
+  const securityHeaders = robots.headers();
+  expect(securityHeaders["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(securityHeaders["x-content-type-options"]).toBe("nosniff");
+  expect(securityHeaders["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(securityHeaders["permissions-policy"]).toContain("microphone=()");
+  expect(securityHeaders["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   const robotsText = await robots.text();
   for (const agent of ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
     expect(robotsText).toContain("User-Agent: " + agent);

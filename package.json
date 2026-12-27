@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test:seo": "node --import tsx --test tests/seo.node.mjs",
-    "test:security": "node --import tsx --test tests/security.node.mjs tests/mfa.node.mjs && playwright test tests/cms-security.spec.ts",
+    "test:security": "node --import tsx --test tests/security.node.mjs tests/mfa.node.mjs tests/portal-access.node.mjs && playwright test tests/cms-security.spec.ts",
     "mfa:reset": "node --import tsx scripts/reset-mfa.mts",
     "audit:site": "node scripts/audit-site.mjs",
     "audit:content": "node scripts/audit-content.mjs",

@@ -1,3 +1,4 @@
+import { trackAudit } from "../lib/security-events";
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, PayloadRequest } from "payload";
 
 type Change = { field: string; before: string; after: string };
@@ -34,7 +35,8 @@ async function writeLog(args: {
   changes: Change[];
 }) {
   if (args.req.context.skipAuditLog || !args.req.user || !args.changes.length) return;
-  await args.req.payload.create({
+  const actor = args.req.user;
+  await trackAudit("cms", () => args.req.payload.create({
     collection: "audit-logs" as never,
     overrideAccess: true,
     req: args.req,
@@ -44,11 +46,11 @@ async function writeLog(args: {
       entity: args.entity,
       documentId: String(args.id),
       documentLabel: args.label,
-      actorEmail: args.req.user.email || "Unknown user",
-      actorRole: args.req.user.role || "editor",
+      actorEmail: actor.email || "Unknown user",
+      actorRole: actor.role || "editor",
       changes: args.changes,
     },
-  } as never);
+  } as never));
 }
 
 export const logCollectionChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasGlobalLeadAccess } from "@/lib/lead-access";
 import { useMemo, useState } from "react";
 import { enquiryTeams, leadPriorities, leadStatuses, type EnquiryTeam, type LeadPriority, type LeadStatus } from "@/lib/lead-options";
 import type { LeadRecord } from "@/lib/leads";
@@ -30,7 +31,7 @@ export function LeadTable({initial,type,currentUser}:{initial:LeadRecord[];type:
       <input type="search" value={query} onChange={(event)=>setQuery(event.target.value)} placeholder="Search name, mobile, product…" aria-label="Search leads"/>
       <select value={status} onChange={(event)=>setStatus(event.target.value)} aria-label="Filter by status"><option value="all">All statuses</option>{leadStatuses.map((item)=><option key={item} value={item}>{title(item)}</option>)}</select>
       {isEnquiry&&<select value={team} onChange={(event)=>setTeam(event.target.value)} aria-label="Filter by team"><option value="all">All teams</option>{enquiryTeams.map((item)=><option key={item} value={item}>{title(item)}</option>)}</select>}
-      <a href={`/api/admin/export/${type}`}>Export CSV ↓</a>
+      {hasGlobalLeadAccess(currentUser) && <a href={`/api/admin/export/${type}`}>Export CSV ↓</a>}
     </div>
     <div className="lead-count">{filtered.length} record{filtered.length===1?"":"s"}</div>
     <div className="lead-table">
